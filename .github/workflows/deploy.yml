@@ -23,14 +23,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+      # 仓库里有 bun.lock，用 bun 安装才是可复现的那一套；
+      # npm install 会忽略 bun.lock、按 package.json 的 ^ 范围拉最新版。
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
       - name: Install dependencies
-        run: npm install
+        run: bun install --frozen-lockfile
+      # 项目站挂在 /<仓库名>/ 下，base 必须跟着仓库名走。不传 base 时浏览器会去
+      # github.io/assets/… 找图 —— 症状就是「首页打得开、素材全 404」。用
+      # github.event.repository.name 而不是写死字符串，仓库改名后这里自动跟着变
+      # （本地等价命令：bun run build:gh）。
       - name: Build
-        run: npm run build
+        run: bunx tsc -b && bunx vite build --base=/${{ github.event.repository.name }}/
+      # 门禁：base 一错就让构建失败，别等部署完再靠肉眼发现 404
+      - name: Verify base path in output
+        run: |
+          set -euo pipefail
+          grep -q "src=\"/${{ github.event.repository.name }}/assets/" dist/index.html
+          grep -q "\"/${{ github.event.repository.name }}/assets/obj/posterwall.webp\"" dist/index.html
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact

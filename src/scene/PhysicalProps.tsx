@@ -16,6 +16,7 @@ import {
   FIND_A_WORD_FACE_Z,
   FIND_A_WORD_SIZE,
 } from './propSpecs'
+import { assetUrl } from '../experience/assetUrl'
 
 type V3 = [number, number, number]
 
@@ -251,7 +252,7 @@ export function BooksModel() {
 
 /** Thin printed paper mounted to a rigid, shadow-casting board. Bottom-centred. */
 export function FindAWordBoardModel() {
-  const texture = useTexture('/assets/obj/findaword2.webp')
+  const texture = useTexture(assetUrl('/assets/obj/findaword2.webp'))
   useEffect(() => configurePaperTexture(texture), [texture])
 
   return (
@@ -834,7 +835,7 @@ export function PosterCardModel({
 }: {
   url?: string
 }) {
-  const texture = useTexture(url)
+  const texture = useTexture(assetUrl(url))
   useEffect(() => configurePaperTexture(texture), [texture])
 
   return (
@@ -900,7 +901,7 @@ function useCroppedTexture(
   source: readonly [width: number, height: number],
   crop: PixelCrop,
 ) {
-  const full = useTexture(url)
+  const full = useTexture(assetUrl(url))
   const [sourceWidth, sourceHeight] = source
   const { x, y, width, height } = crop
   const cropped = useMemo(() => {

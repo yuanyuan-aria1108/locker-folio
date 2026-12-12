@@ -31,10 +31,29 @@ Node 版工具链同样可用，但仓库锁文件是 `bun.lock`，请统一用 
 
 ### 发布到公网
 
-产物就是纯静态站（`dist/`）。**只能挂在域名根路径**：全站素材写的是 `/assets/...`
-绝对地址（见 `src/experience/assetManifest.ts`），放成 `example.com/portfolio/`
-这种子路径会整体 404。站点只有 `/` 一条路由、其余状态都走查询参数，所以**不需要**
-SPA 回落规则 —— 缺失的路径就该是真的 404，否则缺图会被 `200 + HTML` 冒充成解码失败。
+产物就是纯静态站（`dist/`）。站点只有 `/` 一条路由、其余状态都走查询参数，所以
+**不需要** SPA 回落规则 —— 缺失的路径就该是真的 404，否则缺图会被 `200 + HTML`
+冒充成解码失败。
+
+资源地址统一由 `src/experience/assetUrl.ts` 的 `assetUrl()` 处理：清单里登记的仍是
+站点根路径 `/assets/...`（它同时是贴纸图集、体积对账的**查找键**，不能给数据本身加
+前缀），只在真正发请求时拼上 `import.meta.env.BASE_URL`；`index.html` 里的
+preload / favicon 由 Vite 按 base 自动重写。所以**根路径与子路径都能跑**：
+
+- 根路径托管（EdgeOne / Netlify / Cloudflare）：`bun run build`（`vite build --base=/`）
+- 子路径托管（GitHub Pages 项目站 `…github.io/my-personal-portfolio/`）：
+  `bun run build:gh`，等价于 `vite build --base=/my-personal-portfolio/`。
+  仓库名若不同，把 `package.json` 里那个 `--base` 一起改掉（CI 用
+  `github.event.repository.name` 自动算，不受影响）
+
+base **不在 `vite.config.ts` 里写死**：写死会让 `bun run dev` 也被拖到子路径下，而
+EdgeOne 根路径部署会整体 404。谁构建谁声明。
+
+⚠️ base 写错时的症状很好认：首页打得开，但控制台刷一串 404（`posterwall.webp`、
+`idcard2.webp`、`doorDecals.webp`…），后面还常跟着一条
+`Uncaught NotFoundError: Failed to execute 'removeChild' on 'Node'` —— 那是贴图全挂
+之后场景清理阶段摘节点摘空了，属连带报错，不是 React 的 bug；把 base 修对、素材
+恢复 200 就不再出现。
 
 **国内访问：腾讯 EdgeOne Makers（首选）**
 
@@ -94,6 +113,22 @@ bun run deploy:edgeone:try    # --anonymous --site china
 想让国内长期稳定访问、并且用自己记得住的域名，正路是买域名 + 备案（1~3 周），
 再把域名 CNAME 到 EdgeOne 并用平台签发的免费证书上 HTTPS；不想备案就按上一段说的
 把区域选 `overseas` 再绑域名，代价是国内走境外节点、速度一般。
+
+**备选：GitHub Pages**（`*.github.io` 在大陆不可靠，只适合存档或临时预览）
+
+代码放 GitHub 没问题，但别指望 `github.io` 当大陆可访问的门面。真要开一个项目站看
+效果，仓库里已经带好 `.github/workflows/deploy.yml`：push 到 `main` 就自动
+`bun install` + 构建 + 发布，**base 由仓库名算出来**（`/<仓库名>/`），本地等价命令是
+
+```bash
+bun run build:gh                                  # 产物在 dist/
+bunx vite preview --base=/my-personal-portfolio/  # 本地按子路径预览这份产物
+```
+
+仓库 Settings → Pages 的 Source 选 **GitHub Actions**（不是 Deploy from a branch），
+之后不要再手动上传 `dist/`。踩过的坑：base 写死在 `vite.config.ts` 里、或者直接拿
+`bun run build`（base 为 `/`）的产物去发布，网页就会去 `github.io/assets/...` 找图，
+而文件实际在 `…/<仓库名>/assets/...` —— 首页打得开、素材全 404。
 
 **备选：Cloudflare Workers**（`wrangler.jsonc` 已配好，纯静态、无 Worker 脚本；但默认域名 `*.workers.dev` 在大陆打不开，只适合自己调试或给境外的人看）
 

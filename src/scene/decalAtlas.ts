@@ -30,6 +30,7 @@ import {
   type Texture,
 } from 'three'
 import atlasData from '../../scripts/assets/decal-atlas.json'
+import { assetUrl } from '../experience/assetUrl'
 
 export type AtlasEntry = {
   /** 图集内的 UV 矩形：[u0, v0, du, dv] */
@@ -65,7 +66,8 @@ function readEntries(): Map<string, AtlasEntry> {
 function loadAtlas(): Promise<DecalAtlas> {
   return new Promise((resolve, reject) => {
     new TextureLoader().load(
-      atlasData.url,
+      // 图集表里存的是站点根路径，实际请求要带部署基路径
+      assetUrl(atlasData.url),
       (texture) => {
         texture.colorSpace = SRGBColorSpace
         texture.generateMipmaps = true

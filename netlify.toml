@@ -1,10 +1,13 @@
 # Netlify 发布配置。
 #
-# 产物是纯静态站，必须挂在域名根路径：全站素材写的是 /assets/... 绝对地址
-# （见 src/experience/assetManifest.ts），放到 example.com/portfolio/ 这类
-# 子路径下会整体 404。站点只有 "/" 一条路由、其余状态走查询参数，所以这里
+# 产物是纯静态站。站点只有 "/" 一条路由、其余状态走查询参数，所以这里
 # 没有也不需要 SPA 回落规则 —— 缺失的路径就该是真的 404，否则缺图会被
 # 200 + HTML 伪装成解码失败。
+#
+# 资源地址由 src/experience/assetUrl.ts 的 assetUrl() 统一加部署基路径：
+# 默认 base 是 '/'（根路径托管），这里的 `bun run build` 就是这一种。
+# 要挂到子路径（GitHub Pages 项目站）得用 `bun run build:gh`
+# （vite build --base=…），别把根路径产物塞进子路径。
 #
 # 只是拖 dist/ 上传（app.netlify.com/drop）的话，这个文件用不到。
 

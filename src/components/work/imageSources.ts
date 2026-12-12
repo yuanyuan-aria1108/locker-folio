@@ -10,6 +10,7 @@
  */
 
 import type { EventPhoto } from '../../data/content'
+import { assetUrl } from '../../experience/assetUrl'
 
 /** 活动照片条目 → 文件名主干 + 裁切重心；字符串写法是最常见的，这里统一成对象 */
 export function photoOf(entry: EventPhoto) {
@@ -112,7 +113,8 @@ export const SIZES = {
 
 /** 返回可直接展开到 `<img>` 上的 src / srcSet */
 export function workImage(dir: WorkAssetDir, name: string) {
-  const base = `/assets/${dir}/${name}`
+  // 加部署基路径：清单里是站点根路径，这里要变成真实可请求的地址
+  const base = assetUrl(`/assets/${dir}/${name}`)
   const widths = VARIANTS[dir]
   const srcSet = [
     ...widths.map((w) => `${base}-${w}.webp ${w}w`),

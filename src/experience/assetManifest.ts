@@ -19,6 +19,7 @@
  * ========================================================================== */
 
 import { useSyncExternalStore } from 'react'
+import { assetUrl, toManifestPath } from './assetUrl'
 
 /* ── 类型 ─────────────────────────────────────────────────── */
 
@@ -627,7 +628,8 @@ function warmImage(rt: AssetRuntime, url: string): Promise<void> {
       img.decode().then(finish, finish)
     }
 
-    img.src = url
+    // 清单里是站点根路径，真正发请求时才拼部署基路径（GitHub Pages 子路径）
+    img.src = assetUrl(url)
   })
 }
 
@@ -817,7 +819,7 @@ function reportSizeDrift() {
   const seen = new Map<string, number>()
   for (const e of performance.getEntriesByType('resource')) {
     const size = (e as PerformanceResourceTiming).encodedBodySize
-    if (size > 0) seen.set(new URL(e.name, location.origin).pathname, size)
+    if (size > 0) seen.set(toManifestPath(new URL(e.name, location.origin).pathname), size)
   }
   const drift: string[] = []
   const check = (url: string, bytes: number) => {
@@ -859,7 +861,10 @@ async function auditWorkImageSources(): Promise<void> {
       if (!m) continue
       const dir = m[1] as Parameters<typeof workImage>[0]
       const { src, srcSet } = workImage(dir, m[2])
-      const urls = [src, ...srcSet.split(',').map((x) => x.trim().split(/\s+/)[0])]
+      // workImage() 返回的是带基路径的地址；known 里存的是清单路径，先换回来再比
+      const urls = [src, ...srcSet.split(',').map((x) => x.trim().split(/\s+/)[0])].map(
+        toManifestPath,
+      )
       for (const u of urls) {
         if (!known.has(u)) missing.push(`${u}  ← workImage('${dir}', '${m[2]}')`)
       }
@@ -880,7 +885,7 @@ export async function auditPreloadLinks(): Promise<void> {
   if (typeof document === 'undefined') return
   const declared = new Set(
     Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="image"]')).map(
-      (l) => new URL(l.href, location.origin).pathname,
+      (l) => toManifestPath(new URL(l.href, location.origin).pathname),
     ),
   )
   const expected = new Set(PRELOAD_ASSETS.map((a) => a.url))

@@ -10,6 +10,7 @@ import {
   type Texture,
 } from 'three'
 import { introTime } from '../experience/experienceClock'
+import { assetUrl } from '../experience/assetUrl'
 import { easeBy, type PropSpec } from './propSpecs'
 
 /**
@@ -59,7 +60,8 @@ export default function PropDecal({ spec }: { spec: PropSpec }) {
     },
     [maxAnisotropy],
   )
-  const tex = useTexture(spec.url, configure)
+  // spec.url 是清单里的站点根路径，这里换成当前部署基路径下的地址
+  const tex = useTexture(assetUrl(spec.url), configure)
   const group = useRef<Group>(null)
   const mat = useRef<MeshStandardMaterial>(null)
 
