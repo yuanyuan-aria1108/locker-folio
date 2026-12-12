@@ -3,7 +3,7 @@
  *
  * 同一个产物要能落在两种位置：
  *   - 域名根路径：EdgeOne Makers / Netlify / Cloudflare Workers，base = '/'
- *   - 子路径：GitHub Pages 项目站，base = '/my-personal-portfolio/'
+ *   - 子路径：GitHub Pages 项目站，base = '/locker-folio/'
  *     （见 package.json 的 build:gh，构建时用 vite build --base=<repo>/）
  *
  * 清单里登记的仍然是站点根绝对路径 `/assets/...`，因为它是**查找键**：
@@ -12,8 +12,8 @@
  * 所以只在「字符串要变成一次真实网络请求」的那一刻加前缀。
  *
  * index.html 里的 /assets/... 与 /favicon.svg 不用管：Vite 构建时会自己
- * 按 base 重写（实测 --base=/my-personal-portfolio/ 会输出
- * /my-personal-portfolio/assets/obj/posterwall.webp）。
+ * 按 base 重写（实测 --base=/locker-folio/ 会输出
+ * /locker-folio/assets/obj/posterwall.webp）。
  * ========================================================================== */
 
 /** Vite 保证 BASE_URL 以 '/' 结尾；根路径部署时就是 '/' */
@@ -30,7 +30,7 @@ export function assetUrl(url: string): string {
 
 /**
  * 真实地址的 pathname → 清单路径。
- * 把 devtools / Resource Timing 里看到的 '/my-personal-portfolio/assets/…'
+ * 把 devtools / Resource Timing 里看到的 '/locker-folio/assets/…'
  * 换回 '/assets/…'，才能和清单里的登记值对账。
  */
 export function toManifestPath(pathname: string): string {

@@ -41,8 +41,8 @@ Node 版工具链同样可用，但仓库锁文件是 `bun.lock`，请统一用 
 preload / favicon 由 Vite 按 base 自动重写。所以**根路径与子路径都能跑**：
 
 - 根路径托管（EdgeOne / Netlify / Cloudflare）：`bun run build`（`vite build --base=/`）
-- 子路径托管（GitHub Pages 项目站 `…github.io/my-personal-portfolio/`）：
-  `bun run build:gh`，等价于 `vite build --base=/my-personal-portfolio/`。
+- 子路径托管（GitHub Pages 项目站 `…github.io/locker-folio/`）：
+  `bun run build:gh`，等价于 `vite build --base=/locker-folio/`。
   仓库名若不同，把 `package.json` 里那个 `--base` 一起改掉（CI 用
   `github.event.repository.name` 自动算，不受影响）
 
@@ -121,8 +121,8 @@ bun run deploy:edgeone:try    # --anonymous --site china
 `bun install` + 构建 + 发布，**base 由仓库名算出来**（`/<仓库名>/`），本地等价命令是
 
 ```bash
-bun run build:gh                                  # 产物在 dist/
-bunx vite preview --base=/my-personal-portfolio/  # 本地按子路径预览这份产物
+bun run build:gh                            # 产物在 dist/
+bunx vite preview --base=/locker-folio/     # 本地按子路径预览这份产物
 ```
 
 仓库 Settings → Pages 的 Source 选 **GitHub Actions**（不是 Deploy from a branch），

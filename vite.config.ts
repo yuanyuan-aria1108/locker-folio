@@ -7,14 +7,14 @@ import react from '@vitejs/plugin-react'
  *   根路径托管（EdgeOne Makers / Netlify / Cloudflare）：bun run build
  *     → vite build --base=/
  *   子路径托管（GitHub Pages 项目站 /<仓库名>/）：bun run build:gh
- *     → vite build --base=/my-personal-portfolio/
+ *     → vite build --base=/locker-folio/
  *     CI 里由 .github/workflows/deploy.yml 按 github.event.repository.name 拼出来
  *
  * 代码里的资源地址统一走 src/experience/assetUrl.ts 的 assetUrl()，它在运行时
  * 拼 import.meta.env.BASE_URL，所以两种 base 都不用改任何 /assets/… 字面量。
  *
  * 别把 base 写死在这个文件里：写死后 `bun run dev` 会被拖到子路径下
- * （http://localhost:5178/my-personal-portfolio/），而 EdgeOne 根路径部署会整体 404。
+ * （http://localhost:5178/locker-folio/），而 EdgeOne 根路径部署会整体 404。
  */
 export default defineConfig({
   plugins: [react()],

@@ -15,7 +15,7 @@ export const CREDIT = {
   platform: '小红书',
   originUrl:
     'https://www.xiaohongshu.com/discovery/item/6a852ae7000000002500b24e?xsec_token=ABxWdb99F51QhPGOvNNuLGxYSbTeGIKFnMDujjIeP1Kr8=',
-  repoUrl: 'https://github.com/qzz0518/locker-folio',
+  repoUrl: 'https://github.com/yuanyuan-aria1108/locker-folio',
 }
 
 /* ── 顶部导航 ─────────────────────────────────────────── */
