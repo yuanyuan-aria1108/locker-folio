@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "deploy": "bun run build && bunx wrangler deploy",
     "deploy:dry": "bun run build && bunx wrangler deploy --dry-run",
+    "deploy:edgeone": "bun run build && bunx edgeone@latest makers deploy ./dist -n locker-folio",
+    "deploy:edgeone:try": "bun run build && bunx edgeone@latest makers deploy ./dist --anonymous --site china",
     "check:assets": "bun run scripts/check-assets.mjs",
     "check:bundle": "bun run build && bun run scripts/check-assets.mjs dist",
     "assets:bleed": "bun scripts/bleed-alpha.mjs",

@@ -23,6 +23,12 @@ bun run preview   # http://localhost:4178
 
 Node 版工具链同样可用，但仓库锁文件是 `bun.lock`，请统一用 bun。
 
+> **Windows PowerShell 报 `无法加载文件 ...bun.ps1，因为在此系统上禁止运行脚本`**：
+> 是执行策略拦掉了 npm 装的 `.ps1` 转接（`npm.ps1` / `npx.ps1` / `bun.ps1` / `bunx.ps1`
+> 一视同仁，报 `SecurityError: UnauthorizedAccess`）。临时绕过用 `.cmd` 版本
+> （`bun.cmd run build`、`npx.cmd`、`bunx.cmd`）；要一次性修好就执行
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`。
+
 ### 发布到公网
 
 产物就是纯静态站（`dist/`）。**只能挂在域名根路径**：全站素材写的是 `/assets/...`
@@ -30,7 +36,66 @@ Node 版工具链同样可用，但仓库锁文件是 `bun.lock`，请统一用 
 这种子路径会整体 404。站点只有 `/` 一条路由、其余状态都走查询参数，所以**不需要**
 SPA 回落规则 —— 缺失的路径就该是真的 404，否则缺图会被 `200 + HTML` 冒充成解码失败。
 
-**Cloudflare Workers**（`wrangler.jsonc` 已配好，纯静态、无 Worker 脚本）
+**国内访问：腾讯 EdgeOne Makers（首选）**
+
+Cloudflare / Netlify / GitHub Pages 的默认域名（`*.workers.dev`、`*.netlify.app`、
+`*.github.io`）在中国大陆都不可靠：前两个的 CDN 域名被阻断，`github.io` 更是长期
+间歇性屏蔽 —— 所以「用 GitHub 存代码 + 让人打开 github.io」不成立，代码托管和网页
+发布是两件事。要国内的人直接打开，得选默认域名本身就在大陆可达的平台。
+
+EdgeOne Makers（原 EdgeOne Pages）免费版就够用：无限请求/带宽（无 SLA）、全球 CDN
+含中国大陆、300 分钟构建/月、40 个项目、无需信用卡。腾讯云账号要先**实名认证**
+（个人微信扫码即可，1~2 分钟），免费套餐不绑卡。
+
+平台分配的默认域名**不需要 ICP 备案** —— 备案只约束「自己绑定的域名」（官方文档
+原话：加速区域含中国大陆时，*the added domain* 必须先完成备案）。但要说清楚：官方
+把项目默认域名定位为**开发/测试用途**，并写明「强烈建议配置自定义域名以提升可访问
+性」。所以默认域名适合先把站跑起来、发给朋友看；长期对外仍是自有域名更稳 ——
+自有域名 + 区域含大陆 → 必须先备案（1~3 周）；不想备案就把区域选 `overseas`
+（免备案，代价是国内走境外节点、速度一般）。
+
+区域选 **global（全球，含中国大陆）**：`overseas` 绕开大陆节点，国内访问反而慢；
+`chinese-mainland` 只有大陆节点，境外访问会差。站点是纯静态、只有 `/` 一条路由，
+EdgeOne 对未匹配路径**默认返回 404**（不会回落 `index.html`），与本项目「缺图必须
+真 404」的语义一致，也不用额外放 `404.html`。
+
+方式一：控制台直传（不装任何工具）
+
+1. <https://pages.edgeone.ai> 登录 → Create Project → **Direct Upload**
+2. 项目名 `locker-folio`，区域选 global
+3. 把 `dist/` 整个拖进去。根目录必须是 `index.html`；当前产物 334 个文件 / 17.6 MiB、
+   单文件最大 0.87 MiB，远低于 2 万文件、单文件 25 MB 的上限
+4. Start Deployment。完成后在部署详情页 / 项目的 Environment Management 里能看到
+   Production 与 Preview 两套访问域名，把那串地址发给朋友就能打开
+
+平台**不跑构建**（不执行 `bun install` / `bun run build`），所以必须拖构建产物；
+`dist/` 外面多包一层目录会让首页直接 404。
+
+方式二：CLI（可脚本化）
+
+```bash
+bunx edgeone@latest login      # 浏览器授权一次，之后复用
+bun run deploy:edgeone        # = bun run build + 上传 dist（-n locker-folio）
+```
+
+先免登录试一把也行（临时项目：60 分钟内 `bunx edgeone@latest makers claim` 认领，
+否则自动删除；认领前有访客数与 IP 限制，不适合长期对外）：
+
+```bash
+bun run deploy:edgeone:try    # --anonymous --site china
+```
+
+方式三：接 Git 自动部署（支持 GitHub / Gitee / GitLab / CNB）
+
+控制台 Create Project → 选 Git 仓库 → 构建命令 `bun run build`、输出目录 `dist`、
+区域 global。代价是国内 push 大仓库不稳、改完还要等平台构建；本项目产物只有
+17.6 MiB，直传通常更快。
+
+想让国内长期稳定访问、并且用自己记得住的域名，正路是买域名 + 备案（1~3 周），
+再把域名 CNAME 到 EdgeOne 并用平台签发的免费证书上 HTTPS；不想备案就按上一段说的
+把区域选 `overseas` 再绑域名，代价是国内走境外节点、速度一般。
+
+**备选：Cloudflare Workers**（`wrangler.jsonc` 已配好，纯静态、无 Worker 脚本；但默认域名 `*.workers.dev` 在大陆打不开，只适合自己调试或给境外的人看）
 
 ```bash
 bunx wrangler login    # 浏览器里授权一次，之后复用
@@ -47,23 +112,28 @@ bun run deploy         # = bun run build + 上传 dist
 bun run deploy:dry     # wrangler deploy --dry-run，不上传
 ```
 
-**Netlify**
+**备选：Netlify**（`*.netlify.app` 在大陆同样打不开，理由同上）
 
 - 不接 Git：`bun run build` 后把 `dist/` 整个拖进 <https://app.netlify.com/drop>，
   立刻得到 `https://<随机名>.netlify.app`。
 - 接 Git：仓库里的 `netlify.toml` 已写好（`bun run build` → 发布 `dist`）。
   Netlify 构建镜像自带 Bun 1.x，要钉版本就设 `BUN_VERSION`。
 
-**缓存**：响应头规则在 `public/_headers`（构建后落到 `dist/_headers`，两家都认）。
-只给带内容哈希的入口 chunk 加长缓存；`public/assets/**` 下的贴图文件名不带哈希，
-保留平台默认的「每次校验」，换图后老访客刷新就能看到新图。
+**缓存**：EdgeOne Makers 默认就按「文件名是否带内容哈希」分流 —— 带哈希的入口 chunk
+`max-age=31536000`，不带哈希的（`index.html`、`public/assets/**` 下的贴图）
+`max-age=0`，且每次部署自动失效边缘缓存。这正好等于本项目想要的策略，**不用额外写
+`edgeone.json`**。`public/_headers` 只对 Netlify / Cloudflare Workers 生效（EdgeOne
+不读这个文件），它描述的就是那两家的等价规则，不是第三份配置。
 
 **同一局域网给人看**：`bun run preview` 监听所有网卡，对方连同一个 Wi-Fi 打开
 `http://<你的内网 IP>:4178` 即可，不用公网。
 
-**已知限制**：字体仍从 Google Fonts 取（`index.html`）。网络到不了 Google 时退化成
-系统衬线体，页面照常可用；要彻底不依赖外网，得把 WOFF2 放进 `public/fonts/`
-改成自托管 `@font-face`。
+**已知限制（国内访问唯一还没收口的点）**：字体仍从 Google Fonts 取 —— `index.html`
+里的 `<link>` 是真正的加载源，`src/experience/assetManifest.ts` 的 `type.display`
+条目只用于加载进度显示。Google 在大陆不可达时，`display=swap` 会让页面退化成系统
+衬线体：功能完整，但 Ultra / Playfair Display / Archivo Black 那套排版气质会明显掉档。
+要把国内体验做满，得把 WOFF2 下到 `public/fonts/` 改成自托管 `@font-face`，并把那条
+外部 font 记录换成同源路径。
 
 ### 开发期直达
 
@@ -128,8 +198,8 @@ src/
     work/                  SELECTED WORK 的子视图（活动 / 新媒体 / 数字 / 科研）
     fallback/              无 WebGL / Save-Data / 低性能设备的静态首屏
 public/assets/             物件贴图、贴纸图集、作品图、工牌证件照（webp）
-public/_headers            托管平台的响应头规则（哈希 chunk 长缓存）
-wrangler.jsonc netlify.toml  两套静态托管的发布配置（根路径托管）
+public/_headers            Netlify / Cloudflare 的响应头规则（哈希 chunk 长缓存；EdgeOne 自带等价默认）
+wrangler.jsonc netlify.toml  备选托管的发布配置（默认域名在大陆不可达，均根路径托管）
 scripts/assets/            贴纸图集打包与素材生成（decal-atlas.json 会被 src 直接引用）
 scripts/check-assets.mjs   资产引用、preload 漂移与首屏体积预算
 ```
@@ -142,6 +212,14 @@ bun run build             # tsc -b 严格类型检查 + 产物构建
 bun run check:assets      # 资产引用、preload 漂移、首屏体积预算
 bun run check:bundle      # 在构建产物上跑同一套预算
 ```
+
+> **已知缺陷（Windows 上会空跑）**：`scripts/check-assets.mjs` 用
+> `new URL('..', import.meta.url).pathname` 求仓库根，在 Windows 上得到的是
+> `/C:/Users/%E9%AB%98%E9%9B%85/...`（前导斜杠 + 中文被百分号编码），后续所有
+> `existsSync` 全部落空 —— 于是它打印「preload 条目：0 / 总量 0.00MiB / 门禁通过」，
+> 而实际一条都没检查。修法是把这行换成
+> `fileURLToPath(new URL('..', import.meta.url))`（`node:url`）。在修好之前，想真跑一次
+> 门禁请在 macOS / Linux 或 WSL 里执行。
 
 ---
 

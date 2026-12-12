@@ -1,6 +1,10 @@
 # 托管平台的响应头规则。vite build 会把它复制到 dist/_headers，
 # Cloudflare Workers 静态资源与 Netlify 都按这个格式解析，两份托管共用一份规则。
 # 该文件本身不会被当作资源公开。
+#
+# 注意：EdgeOne Makers（国内可达的那套托管）不读这个文件，它默认就按文件名
+# 是否带内容哈希分流缓存（带哈希 → max-age=31536000，不带 → max-age=0），
+# 且每次部署自动清边缘缓存。所以下面的规则只是 Netlify / Cloudflare 的等价配置。
 
 # 入口与分包 chunk 的文件名里带内容哈希，内容一变文件名就变，可以放心长缓存。
 # （只在 dist/assets 顶层，public/assets 下的目录不受影响）
