@@ -1,9 +1,12 @@
 /**
- * 作品图的响应式源。
+ * 作品图 / 工牌照片的响应式源。
  *
- * 原图宽 1000–1400px，而各栏目真实显示宽度只有 200–530 CSS px。
+ * 原图宽 1000–1400px，而各栏目真实显示宽度只有 100–530 CSS px。
  * `scripts/gen-image-variants.sh` 按 1x / 2x 生成了两档变体，这里统一拼 srcset，
  * 让浏览器按显示尺寸和 DPR 取最小的一张 —— 直接决定 RGBA 解码占用的内存。
+ *
+ * `about` 不是作品图，是 ABOUT 工牌上的证件照（显示宽只有 158px），
+ * 但它同样需要 1x / 2x / 3x 三档，放在同一张表里省得再写一套拼装逻辑。
  */
 
 import type { EventPhoto } from '../../data/content'
@@ -26,6 +29,8 @@ const FULL_W = {
    * 这里声明 1080 只是给 srcset 一个上限，浏览器按 `sizes` 实际会取 300 / 480 那两档。
    */
   social: 1080,
+  /** ABOUT 工牌证件照：落库时统一收到 800 宽（4:5，800×1000） */
+  about: 800,
 } as const
 
 /** 与生成脚本保持一致的变体宽度 */
@@ -38,6 +43,8 @@ const VARIANTS: Record<keyof typeof FULL_W, number[]> = {
   cover: [480, 640, 960],
   /** 左卡截图显示宽约 165–175px、右卡瀑布流格子约 100px：300 给格子、480 给左卡，都够 2x */
   social: [300, 480],
+  /** ABOUT 工牌照片：卡面 158px，三档覆盖 1x / 2x / 3x */
+  about: [160, 320, 480],
 }
 
 export type WorkAssetDir = keyof typeof FULL_W
@@ -96,6 +103,11 @@ export const SIZES = {
   digital: '(max-width: 780px) 92vw, (min-width: 1310px) 660px, 54vw',
   /** 科研轮播卡 clamp(280px, 40vw, 532px) */
   scienceresearch: '(max-width: 700px) 280px, (min-width: 1330px) 532px, 40vw',
+  /**
+   * ABOUT 工牌照片：卡宽 min(92vw, 890px)，照片列 `minmax(96px, 20.5%)`，
+   * 图片本身还有 158px 上限 —— 三个拐点分别落在 509px / 838px 视口宽。
+   */
+  aboutPortrait: '(max-width: 509px) 96px, (max-width: 838px) 19vw, 158px',
 } as const
 
 /** 返回可直接展开到 `<img>` 上的 src / srcSet */

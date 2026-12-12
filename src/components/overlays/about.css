@@ -125,10 +125,18 @@
   padding-bottom: 4%;
 }
 
+/* 证件照：4:5 相纸。object-fit 只是保险 —— 落库的 portrait.webp 已经按 4:5 裁好，
+   这里再兜一层，将来换成别的比例的原图也不会把卡面撑变形。 */
 .idc__avatar {
+  display: block;
   width: 100%;
   max-width: 158px;
   height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 2px;
+  /* 贴在奶油卡面上一道极细压边，边缘才不会浮起来 */
+  box-shadow: 0 0 0 1px rgba(28, 32, 38, 0.14);
 }
 
 .idc__main {

@@ -31,10 +31,11 @@ const TARGETS = {
   mag: [420, 760], // 旧杂志样刊单页 ≤360px
   cover: [480, 640, 960], // 视频封面 ≤435px / 网站卡 ≤532px
   social: [300, 480], // 小红书截图 ≤175px、瀑布流格子 ≤110px
+  about: [160, 320, 480], // ABOUT 工牌照片：卡面 158px，1x / 2x / 3x
 }
 
 /** 各目录原图的满宽：只用来给 jpg/png 落 webp 时封顶，避免塞进 4000px 的手机原图 */
-const FULL_W = { photo: 1400, posters: 1000, mag: 1049, cover: 1400, social: 1080 }
+const FULL_W = { photo: 1400, posters: 1000, mag: 1049, cover: 1400, social: 1080, about: 800 }
 
 /** 可以直接当源的文件类型 */
 const INPUT_EXT = ['.webp', '.jpg', '.jpeg', '.png']

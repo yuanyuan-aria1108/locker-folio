@@ -43,6 +43,11 @@ export const ABOUT = {
   ],
   email: 'gaoyaaria@sjtu.edu.cn',
   phone: '17603869970',
+  /**
+   * 工牌照片：public/assets/about/portrait.webp（4:5，800×1000）+ 160/320/480 变体，
+   * 换照片只需替换该文件并跑 `bun run assets:variants about`。
+   */
+  photo: { name: 'portrait', alt: '工牌照片：高雅的证件照' },
   stampTop: 'CERTIFIED',
   stampMid: '2026',
   stampRing: 'PERSONAL PORTFOLIO · 2026 ·',

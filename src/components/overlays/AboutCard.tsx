@@ -1,5 +1,5 @@
 import { ABOUT } from '../../data/content'
-import Avatar from './Avatar'
+import { SIZES, workImage } from '../work/imageSources'
 import CloseButton from './CloseButton'
 import './overlay.css'
 import './about.css'
@@ -40,7 +40,17 @@ export default function AboutCard() {
 
             <div className="idc__body">
               <div className="idc__photo">
-                <Avatar className="idc__avatar" />
+                {/* 证件照：4:5 与原来那版插画同框，srcset 三档见 imageSources 的 about 目录 */}
+                <img
+                  className="idc__avatar"
+                  {...workImage('about', ABOUT.photo.name)}
+                  sizes={SIZES.aboutPortrait}
+                  width={160}
+                  height={200}
+                  alt={ABOUT.photo.alt}
+                  decoding="async"
+                  draggable={false}
+                />
               </div>
 
               <div className="idc__main">

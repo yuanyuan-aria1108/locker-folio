@@ -85,7 +85,7 @@ src/
     overlays/              四个内容浮层 + OverlayHost（dialog 语义 / focus trap）
     work/                  SELECTED WORK 的子视图（活动 / 新媒体 / 数字 / 科研）
     fallback/              无 WebGL / Save-Data / 低性能设备的静态首屏
-public/assets/             物件贴图、贴纸图集、作品图（webp）
+public/assets/             物件贴图、贴纸图集、作品图、工牌证件照（webp）
 scripts/assets/            贴纸图集打包与素材生成（decal-atlas.json 会被 src 直接引用）
 scripts/check-assets.mjs   资产引用、preload 漂移与首屏体积预算
 ```
