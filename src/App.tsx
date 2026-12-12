@@ -39,16 +39,33 @@ export default function App() {
     useStore.getState().setPhase('scene')
   }, [caps.shouldFallback])
 
-  // 开发期直达：/?v=about&w=design
+  // 开发期直达：/?v=about&w=event
   useEffect(() => {
     if (!import.meta.env.DEV) return
     const q = new URLSearchParams(location.search)
     const v = q.get('v')
     if (!v) return
+    const w = q.get('w')
+
+    /*
+     * 直达参数只对这一次加载生效：用完立刻从地址栏摘掉（其余参数保留）。
+     *
+     * 不摘的话它会黏在地址上 —— F5、从历史里点回来、或者切标签页触发的重载，
+     * 都会再走一遍「跳过开场 + 直接打开浮层」：现象就是「打开网页直接进了某个
+     * 栏目，怎么刷新都看不到柜子动画」。想再直达就重新敲一次参数，别留成书签。
+     */
+    q.delete('v')
+    q.delete('w')
+    const rest = q.toString()
+    history.replaceState(
+      history.state,
+      '',
+      `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`,
+    )
+
     const st = useStore.getState()
     st.setPhase('scene')
     st.openOverlay(v as never)
-    const w = q.get('w')
     if (w) setTimeout(() => useStore.getState().setWorkView(w as never), 60)
   }, [])
 
