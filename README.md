@@ -23,13 +23,25 @@ bun run preview   # http://localhost:4178
 
 Node 版工具链同样可用，但仓库锁文件是 `bun.lock`，请统一用 bun。
 
+### 开发期直达
+
+调试浮层时不必每次走完开场，URL 上加参数即可直达（只在 `bun run dev` 下生效）：
+
+```
+http://localhost:5178/?v=about          # about / skills / work / contact
+http://localhost:5178/?v=work&w=event   # work 的子视图
+```
+
+`w` 取 `event` / `socialmedia` / `digital` / `scienceresearch`。参数用完会立刻从地址栏摘掉：
+它只对这一次加载生效，刷新或重新打开都是完整开场 —— 所以别把带参数的地址存成书签。
+
 ## 技术栈
 
 | 用途 | 选型 |
 | --- | --- |
 | 框架 / 构建 | React 19、TypeScript、Vite 8 |
 | 3D | three 0.185、@react-three/fiber 9、@react-three/drei 10 |
-| 动画 | 自写主时间线（首屏）+ GSAP（海报入场） |
+| 动画 | 自写主时间线（首屏）+ CSS 过渡 / rAF 驱动的作品页动效 |
 | 状态 | zustand + 一个纯函数状态机 |
 | 质量 | TypeScript 严格模式、oxlint |
 
@@ -71,7 +83,7 @@ src/
     Nav.tsx                顶部导航
     Credit.tsx             左下角复刻出处与源码入口
     overlays/              四个内容浮层 + OverlayHost（dialog 语义 / focus trap）
-    work/                  SELECTED WORK 的子视图（海报 / 杂志 / 照片墙 / 影像 / 网站）
+    work/                  SELECTED WORK 的子视图（活动 / 新媒体 / 数字 / 科研）
     fallback/              无 WebGL / Save-Data / 低性能设备的静态首屏
 public/assets/             物件贴图、贴纸图集、作品图（webp）
 scripts/assets/            贴纸图集打包与素材生成（decal-atlas.json 会被 src 直接引用）

@@ -66,8 +66,9 @@
 .idc__card {
   position: relative;
   width: 100%;
-  aspect-ratio: 1.82;
-  max-height: 66vh;
+  aspect-ratio: 1.65;
+  max-height: 78vh;
+  min-height: 430px;
   border-radius: 14px;
   background: #f4f1ea;
   box-shadow:
@@ -185,7 +186,8 @@
   margin: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(5px, 0.95vw, 13px) clamp(14px, 2.4vw, 34px);
+  row-gap: clamp(12px, 1.5vw, 20px);
+  column-gap: clamp(14px, 2.4vw, 34px);
 }
 
 .idc__field dt {
@@ -328,5 +330,7 @@
   }
   .idc__lower {
     grid-template-columns: 1fr 1fr;
+    flex-shrink: 0;
+    min-height: 76px;
   }
 }

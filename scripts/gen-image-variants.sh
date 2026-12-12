@@ -20,6 +20,7 @@ targets=(
   "posters:400,700"    # 海报卡 210–330px
   "mag:420,760"        # 杂志单页 ≤360px
   "cover:480,640,960"  # 视频封面 ≤435px / 网站卡 ≤532px
+  "social:300,480"     # 小红书右上卡格子 ≤110px、左卡截图 ≤175px
 )
 
 for entry in "${targets[@]}"; do

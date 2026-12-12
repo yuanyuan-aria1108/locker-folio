@@ -6,20 +6,38 @@
  * 让浏览器按显示尺寸和 DPR 取最小的一张 —— 直接决定 RGBA 解码占用的内存。
  */
 
+import type { EventPhoto } from '../../data/content'
+
+/** 活动照片条目 → 文件名主干 + 裁切重心；字符串写法是最常见的，这里统一成对象 */
+export function photoOf(entry: EventPhoto) {
+  return typeof entry === 'string' ? { name: entry, focus: undefined } : entry
+}
+
 /** 各栏目原图的像素宽 */
 const FULL_W = {
   photo: 1400,
   posters: 1000,
+  /** 旧杂志样刊目录：EVENT 改版后两页都取 photo/，这里只留给素材脚本按目录生成变体 */
   mag: 1049,
   cover: 1400,
+  /**
+   * 小红书截图：入库时统一缩到 1080。
+   * 右卡瀑布流那 11 张笔记封面源图只有 542–551 宽（聊天里的原始尺寸），
+   * 这里声明 1080 只是给 srcset 一个上限，浏览器按 `sizes` 实际会取 300 / 480 那两档。
+   */
+  social: 1080,
 } as const
 
 /** 与生成脚本保持一致的变体宽度 */
 const VARIANTS: Record<keyof typeof FULL_W, number[]> = {
+  /** 活动照片：EVENT 两页（第 1 页的卡、第 2 页的内页）都取这一套 300/600/900 */
   photo: [300, 600, 900],
+  /** 海报页已移除，但目录与变体仍在 WorkAssetDir 里：素材脚本按目录批量生成 */
   posters: [400, 700],
   mag: [420, 760],
   cover: [480, 640, 960],
+  /** 左卡截图显示宽约 165–175px、右卡瀑布流格子约 100px：300 给格子、480 给左卡，都够 2x */
+  social: [300, 480],
 }
 
 export type WorkAssetDir = keyof typeof FULL_W
@@ -27,19 +45,57 @@ export type WorkAssetDir = keyof typeof FULL_W
 /** 各栏目的 `sizes`：按实际 CSS 宽度书写，写错会让浏览器取过大的图 */
 export const SIZES = {
   /**
-   * 照片墙格子最大 448 宽，窄屏整面墙乘 k = 视口宽/1320，即 448/1320 = 33.94vw。
-   * 必须保留 vw 项：写成裸 '448px' 的话，DPR3 手机会要 1344 设备像素，
-   * 而变体只有 300/600/900，浏览器只能回落到 1400w 原图 —— 六张一起解码约 31MiB。
+   * 新媒体左卡的图片列：卡宽 min(1020px, 88vw) 的一半，
+   * 再乘上图列占卡内宽约 42%，宽屏约 190px；窄屏卡片改上下排、占卡宽一半。
    */
-  photo: 'min(34vw, 448px)',
-  /** 海报卡 clamp(210px, 24vw, 330px) */
-  posters: '(max-width: 875px) 210px, (min-width: 1375px) 330px, 24vw',
-  /** 杂志单页 = min(70vh, 48vw, 660px) / 2 = min(35vh, 24vw, 330px)，窄屏 86vw / 2 */
-  mag: '(max-width: 820px) 43vw, min(35vh, 24vw, 330px)',
-  /** 视频封面 = 内容区（≤1210px，两侧留白）减去 36% 的文字列和间距，窄屏整行 */
-  video: '(max-width: 780px) 92vw, (min-width: 1310px) 660px, 54vw',
-  /** 网站轮播卡 clamp(280px, 40vw, 532px) */
-  website: '(max-width: 700px) 280px, (min-width: 1330px) 532px, 40vw',
+  smBrief: '(max-width: 980px) 38vw, min(15vw, 200px)',
+  /**
+   * 左卡两图并排时（`briefLayout: 'row'`）每张只占图列的一半：
+   * 桌面约 105px、窄屏约 19vw —— 按这个写才会取 300 那档，而不是白白多下 480。
+   */
+  smBriefPair: '(max-width: 980px) 19vw, min(7.5vw, 105px)',
+  /**
+   * 左卡只有一张图时（抖音那两张作品数据长图）：图列按 `[data-count='1']`
+   * 放宽到 1.25fr，桌面约 247–258px、窄屏约一半卡宽 —— 不写大一档的话浏览器会取 300 的图，
+   * 247px 显示时等于放大 1.24 倍，截图里的字号立刻发糊。
+   */
+  smBriefSolo: '(max-width: 980px) 44vw, min(19vw, 258px)',
+  /**
+   * 左卡改成图上文下时（`briefStack`，微信的资料卡），图占满整个卡内宽：
+   * 桌面约 465px、手机约 320px —— 和右卡单列 feed 同一个几何尺寸，不换档会糊。
+   */
+  smBriefWide: '(max-width: 980px) 84vw, min(42vw, 465px)',
+  /**
+   * 新媒体右卡的瀑布流格子：卡内宽约 clamp(240px, 42vw, 470px) 按 4/3/2 列均分，
+   * 宽屏约 100px，窄屏两列约 190px。保留 vw 项，免得 DPR3 手机上回落到原图。
+   */
+  smWall: '(max-width: 980px) 20vw, min(8vw, 110px)',
+  /**
+   * 右卡只排两列时（微信那 9 张文章卡）：每列约 230px、手机约 157px。
+   * 和 `smWall` 差着一倍多，用同一份声明会让浏览器只取 300 那档、230px 显示时发糊。
+   */
+  smWallPair: '(max-width: 980px) 40vw, min(20vw, 230px)',
+  /**
+   * 右卡只排一列时（整张长截图当一条 feed 滚）：格子占满卡内宽，
+   * 桌面约 465px、手机约 320px —— 比三列时宽三倍多，不换档会糊；长截图源图 800 宽。
+   */
+  smWallFull: '(max-width: 980px) 84vw, min(42vw, 465px)',
+  /** 活动册内页（EVENT › 02 志愿服务）的照片槽 = 单页宽 − 内边距；
+      单页 = min(35vh, 24vw, 330px)，窄屏 86vw / 2。 */
+  eventPage: '(max-width: 820px) 43vw, min(35vh, 24vw, 330px)',
+  /** 内页并排两张时每张只占半页宽，不换档浏览器会取大一倍的图 */
+  eventPagePair: '(max-width: 820px) 22vw, min(17vh, 12vw, 165px)',
+  /** 内页并排三张（每张约 1/3 页宽，而照片槽也压低到 30%） */
+  eventPageTri: '(max-width: 820px) 15vw, min(12vh, 8vw, 110px)',
+  /**
+   * 活动卡组（EVENT › 01 活动策划）的照片列 = 卡宽 clamp(300px, 40vw, 520px)
+   * 的右栏（约 55%），三图时最窄的那张只有它的一半；窄屏卡片改单列，照片占整卡宽。
+   */
+  eventCard: '(max-width: 820px) 86vw, (min-width: 1300px) 260px, 20vw',
+  /** DIGITAL 封面 = 内容区（≤1210px，两侧留白）减去 36% 的文字列和间距，窄屏整行 */
+  digital: '(max-width: 780px) 92vw, (min-width: 1310px) 660px, 54vw',
+  /** 科研轮播卡 clamp(280px, 40vw, 532px) */
+  scienceresearch: '(max-width: 700px) 280px, (min-width: 1330px) 532px, 40vw',
 } as const
 
 /** 返回可直接展开到 `<img>` 上的 src / srcSet */

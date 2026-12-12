@@ -1,0 +1,842 @@
+/* SELECTED WORK › SOCIAL MEDIA —— 模拟屏幕 / 平台图标 / 弹出式双卡 */
+
+.sm {
+  display: grid;
+  place-items: center;
+  /* 屏幕本身就是一张不透底的画面，入场只保留轻微归位：
+     通用 .wv 的淡入会让最初几帧透出后面的柜子。 */
+  animation: smIn 0.5s var(--ease-out);
+}
+
+@keyframes smIn {
+  from {
+    transform: scale(1.02);
+  }
+}
+
+/* 大字水印：压在设备后面，只从屏幕左右两侧露出来。
+   这里比其它栏目淡得多 —— 设备是不透底的亮屏，不压淡的话
+   中间的字母会像被裁掉一样突兀。 */
+.sm__ghost {
+  top: 42%;
+  z-index: 0;
+  color: #262b30;
+  opacity: 0.16;
+}
+
+/* 舞台铺满视口：手机居中，卡片层叠在手机之上（它们就是从这块屏幕里出来的） */
+.sm__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+
+/*
+ * 手机的外层只负责「退后」：卡片展开时缩小、变暗、虚化，把视觉重心让给卡片。
+ * 缩放必须挂在这层 —— 内层的 .sm__device 自己还在跑入场动画，
+ * animation 会盖过同一元素上的 transition。
+ */
+.sm__phone {
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.66s var(--ease-out),
+    opacity 0.5s var(--ease-out),
+    filter 0.5s var(--ease-out);
+}
+
+.sm__stage[data-open='true'] .sm__phone {
+  transform: scale(0.84) translateY(2%);
+  opacity: 0.3;
+  filter: blur(2.5px) saturate(0.75);
+}
+
+/*
+ * 设备外壳。宽度同时受三件事约束，一条规则就够：
+ * 400px 桌面封顶；92vw 管住窄屏；40vh 保证 10:19 的整机高度不超过 76vh，
+ * 底部还留得下提示行。视口再矮也不会把屏幕顶出画面。
+ */
+.sm__device {
+  position: relative;
+  width: min(400px, 92vw, 40vh);
+  aspect-ratio: 10 / 19;
+  padding: 9px;
+  border-radius: 34px;
+  background: linear-gradient(158deg, #33383f 0%, #14171b 34%, #0e1013 62%, #22262c 100%);
+  box-shadow:
+    0 34px 72px -20px rgba(28, 34, 46, 0.46),
+    0 6px 14px rgba(28, 34, 46, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  animation: smDevice 0.66s var(--ease-out) both;
+}
+
+@keyframes smDevice {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-1.4deg);
+  }
+}
+
+.sm__screen {
+  position: relative;
+  height: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(120% 78% at 50% 0%, #ffffff 0%, #fbfaf7 44%, #f1eee6 100%);
+  color: var(--ink);
+}
+
+/* 状态栏：时间 + 三格信号，纯装饰 */
+.sm__status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 16px 2px;
+}
+
+.sm__clock {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.sm__signal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+}
+
+.sm__signal i {
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  background: rgba(20, 22, 26, 0.34);
+}
+
+.sm__signal i:nth-child(2) {
+  height: 6px;
+}
+
+.sm__signal i:nth-child(3) {
+  height: 8px;
+}
+
+/* 全面屏手势条 */
+.sm__bar {
+  flex: none;
+  width: 34%;
+  height: 3px;
+  margin: 6px auto 8px;
+  border-radius: 2px;
+  background: rgba(20, 22, 26, 0.2);
+}
+
+/* ── 主屏：三个平台图标 ─────────────────────────────── */
+
+.sm__home {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 3.6vh, 28px);
+  padding: 4px 16px 0;
+  animation: smView 0.42s var(--ease-out) both;
+}
+
+@keyframes smView {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.sm__homeHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sm__homeLabel {
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+}
+
+.sm__homeCount {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.sm__apps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sm__app {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+/* 图标方块：宽度跟着格宽走，屏幕再窄也不会溢出 */
+.sm__icon {
+  width: min(100%, 66px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--brand, #14161a);
+  color: #fff;
+  box-shadow:
+    0 10px 20px -10px rgba(20, 22, 26, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition:
+    transform 0.38s var(--ease-out),
+    box-shadow 0.38s var(--ease-out);
+}
+
+.sm__icon svg {
+  width: 54%;
+  height: 54%;
+}
+
+.sm__app:hover .sm__icon,
+.sm__app:focus-visible .sm__icon {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow:
+    0 16px 26px -12px rgba(20, 22, 26, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.sm__app:active .sm__icon {
+  transform: translateY(0) scale(0.97);
+}
+
+/* 当前展开的平台：退回主屏后还能看出刚才点的是哪一个 */
+.sm__app[data-active='true'] .sm__icon {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 0 0 2px #fbfaf7,
+    0 0 0 4px var(--brand, #14161a),
+    0 14px 24px -12px rgba(20, 22, 26, 0.5);
+}
+
+.sm__appCn {
+  font-family: var(--font-cn);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.sm__appEn {
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+}
+
+.sm__homeTip {
+  margin: 0;
+  text-align: center;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+}
+
+/* ── 卡片层：两张横版卡从屏幕里抽出来 ─────────────────── */
+
+.sm__sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(10px, 1.8vh, 18px);
+  padding: clamp(54px, 8vh, 78px) clamp(16px, 4vw, 48px) clamp(30px, 5vh, 46px);
+  animation: smSheetIn 0.34s var(--ease-out) both;
+}
+
+@keyframes smSheetIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 退回主屏：整层缩回手机里，播完（240ms）组件才卸载 */
+.sm__sheet[data-from='out'] {
+  animation: smSheetOut 0.24s var(--ease-io) both;
+  pointer-events: none;
+}
+
+@keyframes smSheetOut {
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.sm__sheetHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(1020px, 88vw);
+  min-height: 22px;
+}
+
+.sm__back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px;
+  font-family: var(--font-cn);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  transition: color 0.3s var(--ease-out);
+}
+
+.sm__back:hover {
+  color: var(--ink);
+}
+
+.sm__back svg {
+  transition: transform 0.36s var(--ease-out);
+}
+
+.sm__back:hover svg {
+  transform: translateX(-3px);
+}
+
+.sm__setKicker {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sm__setIdx {
+  flex: none;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 两张卡左右并排：等宽两列，所以「各平移自己的一半 + 半个卡缝」之后
+   两张卡的中心会严格重合在中点 —— 弹出动画就靠这个对齐 */
+.sm__cards {
+  --sm-gap: clamp(14px, 1.6vw, 22px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sm-gap);
+  width: min(1020px, 88vw);
+}
+
+/* 横版卡：宽一定大于高，卡片内部再分栏 */
+.sm__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: clamp(272px, 44vh, 372px);
+  padding: clamp(12px, 1.3vw, 17px);
+  border: 1px solid rgba(20, 22, 26, 0.12);
+  border-radius: 14px;
+  background: #fffdf8;
+  box-shadow:
+    0 26px 60px -22px rgba(38, 42, 56, 0.4),
+    0 3px 10px rgba(38, 42, 56, 0.08);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+/*
+ * 「从屏幕里抽出来」：起点缩到 0.42、两张卡的中心重合在手机屏幕中央，
+ * 然后左右分开、放大到位。
+ *
+ * translateX 的百分比是**卡宽**的百分比，两张卡各平移「自己的一半 + 半个卡缝」，
+ * 于是起点严格重合；scale 写在 translate 之后，位移不会被缩放吃掉。
+ * 右卡晚 60ms 起步，看起来是一张一张抽出来的，而不是整块弹出来。
+ */
+@keyframes smPopLeft {
+  from {
+    opacity: 0;
+    transform: translateX(calc(50% + var(--sm-gap) / 2)) scale(0.42) rotate(-6deg);
+  }
+}
+
+@keyframes smPopRight {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-50% - var(--sm-gap) / 2)) scale(0.42) rotate(6deg);
+  }
+}
+
+/* 换套：新的一套从下（往下一套）或从上（回上一套）推进来 */
+@keyframes smSwapNext {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.97);
+  }
+}
+
+@keyframes smSwapPrev {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.97);
+  }
+}
+
+.sm__sheet[data-from='phone'] .sm__card--brief {
+  animation: smPopLeft 0.76s var(--ease-out) both;
+}
+
+.sm__sheet[data-from='phone'] .sm__card--wall {
+  animation: smPopRight 0.76s var(--ease-out) 0.06s both;
+}
+
+.sm__sheet[data-from='next'] .sm__card--brief {
+  animation: smSwapNext 0.54s var(--ease-out) both;
+}
+
+.sm__sheet[data-from='next'] .sm__card--wall {
+  animation: smSwapNext 0.54s var(--ease-out) 0.06s both;
+}
+
+.sm__sheet[data-from='prev'] .sm__card--brief {
+  animation: smSwapPrev 0.54s var(--ease-out) both;
+}
+
+.sm__sheet[data-from='prev'] .sm__card--wall {
+  animation: smSwapPrev 0.54s var(--ease-out) 0.06s both;
+}
+
+/* ── 左卡：两张图在左、文字在右 ─────────────────────── */
+
+.sm__card--brief {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  gap: clamp(12px, 1.5vw, 18px);
+}
+
+.sm__briefShots {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+}
+
+/*
+ * 单张截图（抖音两张作品数据页）：左卡只有一张图时把图列放宽 ——
+ * 默认的 0.82fr 是给「两张竖截图上下排」定的，竖长的数据页在那么窄的列里只剩 200px 宽，
+ * 数字与曲线都糊成一团。放宽到 1.25fr 约 258px，配合 contain 完整露出。
+ */
+.sm__card--brief[data-count='1'] {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+/* 单张图不再需要「按构图分高」，图在整列里居中；列宽优先，留白交给 contain */
+.sm__card--brief[data-count='1'] .sm__briefShots {
+  justify-content: center;
+}
+
+/*
+ * 图上文下（`briefStack`，微信的公众号资料卡）：图铺在卡面上半部、文字压在下半部。
+ * 文字占满整个卡宽，同一段约 100 字的叙述从六行减到三行，省下的高度全给图，
+ * 1080×550 的横截图因此能到 340–355px 宽 —— 左右分栏时只有 247px。
+ *
+ * 这三条必须写在 `[data-count]` / `[data-layout]` 之后：都只是「一个类 + 一个属性选择器」，
+ * 特异性相同，靠书写顺序覆盖它们设下的列宽。
+ */
+.sm__card--brief[data-stack='1'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(9px, 1.1vh, 14px);
+}
+
+/* 文字贴着图的底边往下排，卡面下沿的留白交给卡片 padding；行距收紧一点，多让一行给图 */
+.sm__card--brief[data-stack='1'] .sm__briefText {
+  justify-content: flex-start;
+  gap: clamp(5px, 0.8vh, 8px);
+}
+
+/*
+ * 两张图并排（`data-layout="row"`）：图列放宽一点，宽度按构图分给两张（内联 flex-grow 用 ratio），
+ * 于是两张等高、各自 `contain` 完整落在格子里 —— 竖长的手机截图上下排只能各露半截，并排才看得全。
+ */
+.sm__card--brief[data-layout='row'] {
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+}
+
+.sm__card--brief[data-layout='row'] .sm__briefShots {
+  flex-direction: row;
+}
+
+/* 高度按 1 / ratio 分（内联 flex-grow）：两张图的构图差多少，就分多少高度 */
+.sm__briefShot {
+  position: relative;
+  flex-basis: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #efece6;
+}
+
+.sm__briefShot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-out);
+}
+
+/* 截图类（`data-fit="contain"`）：完整显示不裁切；底色取卡面同色，左右留白就看不出来了 */
+.sm__briefShot[data-fit='contain'] {
+  background: #fffdf8;
+}
+
+.sm__briefShot[data-fit='contain'] img {
+  object-fit: contain;
+}
+
+/* 又长又窄的整页截图（`data-fit="cover-top"`）：铺满卡宽、从顶部裁，头部与数字留得住 */
+.sm__briefShot[data-fit='cover-top'] img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+/* 只有照片悬停放大：截图放大只会把界面文字推出格子 */
+.sm__card--brief:hover .sm__briefShot[data-fit='cover'] img {
+  transform: scale(1.03);
+}
+
+.sm__briefText {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(6px, 1vh, 10px);
+  min-width: 0;
+  min-height: 0;
+}
+
+.sm__briefTag {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--brand, #14161a);
+  color: #fff;
+  font-family: var(--font-cn);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+}
+
+.sm__briefTitle {
+  margin: 0;
+  font-family: var(--font-cn);
+  font-size: clamp(13px, 1.45vw, 17px);
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+/* 约 100 字：段首不缩进，两端对齐在窄栏里更像排过版 */
+.sm__briefIntro {
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-cn);
+  font-size: clamp(10px, 1.02vw, 12px);
+  line-height: 1.95;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+  text-align: justify;
+}
+
+.sm__briefMeta {
+  overflow: hidden;
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 右卡：自动滚动的瀑布流 ──────────────────────────── */
+
+.sm__card--wall {
+  gap: 8px;
+}
+
+.sm__wallHead {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+}
+
+/*
+ * 列宽均分，每列里是一条竖直条带：条带把这一列的图复制几份拼起来，
+ * 向上匀速滚满一份（--shift）时画面正好与开头重合，于是能无缝循环。
+ * 不用 overflow 滚动容器 —— 滚轮手势要留给外层换套，滚动只靠 transform。
+ */
+.sm__wall {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.sm__wallCol {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* --dur / --shift 由组件按列宽、份数算好传进来 */
+.sm__wallStrip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  --tileGap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tileGap);
+  /* 末尾再垫一个间距：条带高 = 份数 × 每份高，-100% / 份数 才正好落回同一张（否则每圈差 3px） */
+  padding-bottom: var(--tileGap);
+  will-change: transform;
+  animation: smWallRoll var(--dur, 40s) linear infinite;
+}
+
+/* 悬停暂停：条带停住，才能看清单张 / 触发图片的轻微放大 */
+.sm__wall:hover .sm__wallStrip {
+  animation-play-state: paused;
+}
+
+/*
+ * 纵向衔接的一列（`data-join`）：长截图竖切成的几段之间不留缝、也不留圆角，
+ * 整列读起来仍是一整页。悬停放大也一起去掉 —— 单段被放大，接缝立刻就露出来了。
+ */
+.sm__wall[data-join='1'] .sm__wallStrip {
+  --tileGap: 0px;
+}
+
+.sm__wall[data-join='1'] .sm__wallTile {
+  border-radius: 0;
+}
+
+.sm__wall[data-join='1'] .sm__wallTile:hover img {
+  transform: none;
+}
+
+@keyframes smWallRoll {
+  to {
+    transform: translate3d(0, var(--shift, -50%), 0);
+  }
+}
+
+.sm__wallTile {
+  position: relative;
+  flex: none;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #efece6;
+}
+
+.sm__wallTile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.sm__wallTile:hover img {
+  transform: scale(1.06);
+}
+
+/* 没有照片时的占位相框，和活动页 / 志愿页用的是同一套斜纹 */
+.sm__ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(135deg, #eae5db 0 7px, #e1dbd0 7px 14px);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+}
+
+/* 多套平台（抖音）的换套控件：滚轮 / 方向键之外的可点入口 */
+.sm__setNav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sm__arrow {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(20, 22, 26, 0.22);
+  font-size: 12px;
+  color: var(--ink);
+  transition:
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+
+.sm__arrow:hover:not(:disabled) {
+  background: var(--lime);
+  border-color: var(--lime);
+}
+
+.sm__arrow:disabled {
+  opacity: 0.26;
+  cursor: default;
+}
+
+.sm__dots {
+  display: flex;
+  gap: 6px;
+}
+
+.sm__dots i {
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(20, 22, 26, 0.16);
+  transition: background-color 0.34s var(--ease-out);
+}
+
+.sm__dots i[data-on='true'] {
+  background: var(--ink);
+}
+
+.sm__sheetHint {
+  display: block;
+  /* 与换套控件等高：单套平台没有箭头，卡片也不会因此上下跳 */
+  height: 30px;
+}
+
+.sm__tip {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 60;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/*
+ * 窄屏：两张卡改成上下排（左右并排会把每张卡压成竖条），
+ * 弹出方向也跟着改成「依次从下往上推上来」。
+ */
+@media (max-width: 980px) {
+  .sm__cards,
+  .sm__sheetHead {
+    width: min(520px, 88vw);
+  }
+
+  .sm__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sm__card {
+    height: clamp(230px, 30vh, 320px);
+  }
+
+  /*
+   * 图上文下的卡（微信）在窄屏也要给足高度：卡片改上下排后整行都是文字，
+   * 30vh 里文字吃掉一半，1080×550 的截图只剩一条 108px 高的缝。
+   * 两张卡在同一屏里只占约 400 + 270，视口 660 以上都放得下。
+   */
+  .sm__card--brief[data-stack='1'] {
+    height: clamp(288px, 44vh, 396px);
+  }
+
+  .sm__sheet[data-from='phone'] .sm__card--brief,
+  .sm__sheet[data-from='phone'] .sm__card--wall {
+    animation-name: smSwapNext;
+  }
+}
+
+/*
+ * 横屏（矮而宽）：19:10 的竖屏手机在 400px 高的视口里只剩 144px 宽，
+ * 三个图标会挤成一团。这里改画成横向平板（4:3），把宽度还回来。
+ */
+@media (max-height: 560px) and (min-width: 720px) {
+  .sm__device {
+    width: min(560px, 86vw, 92vh);
+    aspect-ratio: 4 / 3;
+    padding: 10px;
+    border-radius: 22px;
+  }
+
+  .sm__screen {
+    border-radius: 14px;
+  }
+}
+
+/* 宽而矮（小笔电 / 横屏平板）：卡片压扁一点，才顶不到底部提示行 */
+@media (min-width: 981px) and (max-height: 700px) {
+  .sm__sheet {
+    gap: 8px;
+    padding-top: 44px;
+    padding-bottom: 30px;
+  }
+
+  .sm__card {
+    height: clamp(232px, 46vh, 320px);
+  }
+}
+
+/* 系统开了「减少动态效果」：条带停在第一份，瀑布流退化成静态网格 */
+@media (prefers-reduced-motion: reduce) {
+  .sm__wallStrip {
+    animation: none;
+  }
+}
+
+/* 触屏没有 hover：图片的轻微放大会在点按后卡在放大态，直接关掉 */
+@media (hover: none) {
+  .sm__card--brief:hover .sm__briefShot img,
+  .sm__wallTile:hover img {
+    transform: none;
+  }
+}
+
