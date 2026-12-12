@@ -1,0 +1,16 @@
+# 托管平台的响应头规则。vite build 会把它复制到 dist/_headers，
+# Cloudflare Workers 静态资源与 Netlify 都按这个格式解析，两份托管共用一份规则。
+# 该文件本身不会被当作资源公开。
+
+# 入口与分包 chunk 的文件名里带内容哈希，内容一变文件名就变，可以放心长缓存。
+# （只在 dist/assets 顶层，public/assets 下的目录不受影响）
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# 注意：public/assets/** 下的贴图、贴纸、海报、照片文件名**不带哈希**
+# （src/experience/assetManifest.ts 里的 version 是给加载进度用的，故意不拼进 URL），
+# 所以这里刻意不为它们设置长缓存 —— 保留平台默认的
+# "public, max-age=0, must-revalidate" + ETag，换图后老访客刷新即可看到新图。

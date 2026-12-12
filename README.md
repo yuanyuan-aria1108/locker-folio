@@ -23,6 +23,48 @@ bun run preview   # http://localhost:4178
 
 Node 版工具链同样可用，但仓库锁文件是 `bun.lock`，请统一用 bun。
 
+### 发布到公网
+
+产物就是纯静态站（`dist/`）。**只能挂在域名根路径**：全站素材写的是 `/assets/...`
+绝对地址（见 `src/experience/assetManifest.ts`），放成 `example.com/portfolio/`
+这种子路径会整体 404。站点只有 `/` 一条路由、其余状态都走查询参数，所以**不需要**
+SPA 回落规则 —— 缺失的路径就该是真的 404，否则缺图会被 `200 + HTML` 冒充成解码失败。
+
+**Cloudflare Workers**（`wrangler.jsonc` 已配好，纯静态、无 Worker 脚本）
+
+```bash
+bunx wrangler login    # 浏览器里授权一次，之后复用
+bun run deploy         # = bun run build + 上传 dist
+```
+
+首发地址是 `https://locker-folio.<你的 workers.dev 子域>.workers.dev`，之后可在控制台
+绑自有域名。配置里**故意没写死域名**：模板原来那行 `routes`（`locker.zezn.dev`）不是
+本项目的 zone，留着会让 deploy 直接报 zone 不存在，现在改成注释示例。
+
+不登录也能先校验配置与上传清单：
+
+```bash
+bun run deploy:dry     # wrangler deploy --dry-run，不上传
+```
+
+**Netlify**
+
+- 不接 Git：`bun run build` 后把 `dist/` 整个拖进 <https://app.netlify.com/drop>，
+  立刻得到 `https://<随机名>.netlify.app`。
+- 接 Git：仓库里的 `netlify.toml` 已写好（`bun run build` → 发布 `dist`）。
+  Netlify 构建镜像自带 Bun 1.x，要钉版本就设 `BUN_VERSION`。
+
+**缓存**：响应头规则在 `public/_headers`（构建后落到 `dist/_headers`，两家都认）。
+只给带内容哈希的入口 chunk 加长缓存；`public/assets/**` 下的贴图文件名不带哈希，
+保留平台默认的「每次校验」，换图后老访客刷新就能看到新图。
+
+**同一局域网给人看**：`bun run preview` 监听所有网卡，对方连同一个 Wi-Fi 打开
+`http://<你的内网 IP>:4178` 即可，不用公网。
+
+**已知限制**：字体仍从 Google Fonts 取（`index.html`）。网络到不了 Google 时退化成
+系统衬线体，页面照常可用；要彻底不依赖外网，得把 WOFF2 放进 `public/fonts/`
+改成自托管 `@font-face`。
+
 ### 开发期直达
 
 调试浮层时不必每次走完开场，URL 上加参数即可直达（只在 `bun run dev` 下生效）：
@@ -86,6 +128,8 @@ src/
     work/                  SELECTED WORK 的子视图（活动 / 新媒体 / 数字 / 科研）
     fallback/              无 WebGL / Save-Data / 低性能设备的静态首屏
 public/assets/             物件贴图、贴纸图集、作品图、工牌证件照（webp）
+public/_headers            托管平台的响应头规则（哈希 chunk 长缓存）
+wrangler.jsonc netlify.toml  两套静态托管的发布配置（根路径托管）
 scripts/assets/            贴纸图集打包与素材生成（decal-atlas.json 会被 src 直接引用）
 scripts/check-assets.mjs   资产引用、preload 漂移与首屏体积预算
 ```
